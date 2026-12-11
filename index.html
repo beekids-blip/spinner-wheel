@@ -305,7 +305,8 @@ function extractNew(rows, date){        // 新朋友紀錄
 
 /* ---------- 抓取名單 ---------- */
 async function fetchAttendance(){
-  if(!SCAN_CSV_URL){ showError("尚未設定 SCAN_CSV_URL：請在 index.html 的「設定區」貼上「01.掃描輸入」分頁的 CSV 網址"); return; }
+ if (document.body.classList.contains("timer-mode")) return; 
+ if(!SCAN_CSV_URL){ showError("尚未設定 SCAN_CSV_URL：請在 index.html 的「設定區」貼上「01.掃描輸入」分頁的 CSV 網址"); return; }
   attendanceRequest?.abort();
   const request=new AbortController();
   attendanceRequest=request;
@@ -567,6 +568,16 @@ attendanceTimer=setInterval(()=>{ if(!spinning) fetchAttendance(); }, REFRESH_SE
   }
   g("tabWheel").onclick=()=>tab(false); g("tabTimer").onclick=()=>tab(true);
   show(left);
+ }
+    document.body.classList.toggle("timer-mode",timer);
+    g("tabTimer").classList.toggle("on",timer); g("tabWheel").classList.toggle("on",!timer);
+  }
+  g("tabWheel").onclick=()=>tab(false); g("tabTimer").onclick=()=>tab(true);
+  show(left);
+  const params=new URLSearchParams(location.search);
+  const initialView=params.get("view");
+  if(initialView==="timer") tab(true);
+  else if(initialView==="wheel") tab(false);
 })();
 </script>
 </body>
