@@ -178,6 +178,7 @@ body:not(.timer-mode) #timerView{display:none}
   <h2>名單設定</h2>
   <label for="date">抽獎日期（預設為最靠近的週日）</label>
   <input type="date" id="date">
+  <div id="rosterEmptyMsg" style="display:none;margin-top:8px;font-size:13px;color:#ffd166;"></div>
   <label for="friends">手動補登：</label>
   <textarea id="friends" placeholder="例如：王小明&#10;李小華"></textarea>
   <label for="fsize">轉盤字體大小：<span id="fv"></span>%</label>
@@ -193,7 +194,6 @@ body:not(.timer-mode) #timerView{display:none}
     <button id="reload" class="sub">更新名單</button>
     <button id="reset" class="sub">刷新轉盤</button>
   </div>
-  <div id="rosterEmptyMsg" style="display:none;margin-top:8px;font-size:13px;color:#ffd166;"></div>
 </section>
 
   <section id="stage">
