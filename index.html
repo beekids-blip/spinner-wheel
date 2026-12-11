@@ -87,8 +87,8 @@ textarea{min-height:70px}
 /* ===== 計時器分頁 ===== */
 header{position:relative}
 #tabs{position:absolute;left:14px;top:10px;display:flex;gap:6px;z-index:5}
-#tabs button{padding:6px 14px;font-size:14px;background:rgba(255,255,255,.12);color:var(--cream);border:1px solid rgba(255,255,255,.35)}
-#tabs button.on{background:linear-gradient(#ffe08a,#f1b92e);color:#3a2600;border-color:transparent}
+#tabs a{padding:6px 14px;font-size:14px;background:rgba(255,255,255,.12);color:var(--cream);border:1px solid rgba(255,255,255,.35);border-radius:10px;text-decoration:none;font-weight:700}
+#tabs a.on{background:linear-gradient(#ffe08a,#f1b92e);color:#3a2600;border-color:transparent}
 body.timer-mode #layout{display:none}
 body:not(.timer-mode) #timerView{display:none}
 #timerView{position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:16px;padding:6px 14px 14px}
@@ -127,7 +127,10 @@ body:not(.timer-mode) #timerView{display:none}
 </head>
 <body>
 <header>
-  <nav id="tabs"><button id="tabTimer">⏱ 計時器</button><button id="tabWheel" class="on">🎡 抽獎輪盤</button></nav>
+  <nav id="tabs">
+    <a id="tabWheel" class="on" href="#wheel" aria-current="page">🎡 抽獎輪盤</a>
+    <a id="tabTimer" href="#timer">⏱ 計時器</a>
+  </nav>
   <h1>為你預備的禮物 ✦ 星光帶來的約定</h1>
   <p>BEE KIDS 2026 兒童聖誕活動</p>
 </header>
@@ -178,7 +181,6 @@ body:not(.timer-mode) #timerView{display:none}
   <h2>名單設定</h2>
   <label for="date">抽獎日期（預設為最靠近的週日）</label>
   <input type="date" id="date">
-  <div id="rosterEmptyMsg" style="display:none;margin-top:8px;font-size:13px;color:#ffd166;"></div>
   <label for="friends">手動補登：</label>
   <textarea id="friends" placeholder="例如：王小明&#10;李小華"></textarea>
   <label for="fsize">轉盤字體大小：<span id="fv"></span>%</label>
@@ -305,8 +307,7 @@ function extractNew(rows, date){        // 新朋友紀錄
 
 /* ---------- 抓取名單 ---------- */
 async function fetchAttendance(){
- if (document.body.classList.contains("timer-mode")) return; 
- if(!SCAN_CSV_URL){ showError("尚未設定 SCAN_CSV_URL：請在 index.html 的「設定區」貼上「01.掃描輸入」分頁的 CSV 網址"); return; }
+  if(!SCAN_CSV_URL){ showError("尚未設定 SCAN_CSV_URL：請在 index.html 的「設定區」貼上「01.掃描輸入」分頁的 CSV 網址"); return; }
   attendanceRequest?.abort();
   const request=new AbortController();
   attendanceRequest=request;
@@ -323,14 +324,8 @@ async function fetchAttendance(){
     const d=$("date").value;
     oldNames=extractOld(rows,d); newNames=extractNew(rows,d);
     clearError();
-    const emptyMsg = $("rosterEmptyMsg");
-    if (emptyMsg) {
-      emptyMsg.textContent = (!oldNames.length && !newNames.length)
-        ? `⚠ 在 ${d} 找不到任何簽到或新朋友紀錄（日期是否正確？資料是否已同步？）`
-        : "";
-      emptyMsg.style.display = (!oldNames.length && !newNames.length) ? "block" : "none";
-    }
-   $("updated").textContent="最後更新："+new Date().toLocaleTimeString("zh-TW");
+    if(!oldNames.length && !newNames.length) showError("在 "+d+" 找不到任何簽到或新朋友紀錄（日期是否正確？資料是否已同步？）");
+    $("updated").textContent="最後更新："+new Date().toLocaleTimeString("zh-TW");
     rebuild();
   }catch(e){
     if(e.name!=="AbortError") showError("抓取名單失敗："+e.message);
@@ -555,7 +550,7 @@ attendanceTimer=setInterval(()=>{ if(!spinning) fetchAttendance(); }, REFRESH_SE
     }
   });
 
-  function tab(timer){
+  function tab(timer, updateUrl=true){
     if(timer){
       stopWheel();
       suspend();
@@ -565,14 +560,17 @@ attendanceTimer=setInterval(()=>{ if(!spinning) fetchAttendance(); }, REFRESH_SE
     }
     document.body.classList.toggle("timer-mode",timer);
     g("tabTimer").classList.toggle("on",timer); g("tabWheel").classList.toggle("on",!timer);
+    if(timer){ g("tabTimer").setAttribute("aria-current","page"); g("tabWheel").removeAttribute("aria-current"); }
+    else{ g("tabWheel").setAttribute("aria-current","page"); g("tabTimer").removeAttribute("aria-current"); }
+    if(updateUrl){
+      history.pushState({}, "", "#"+(timer?"timer":"wheel"));
+    }
   }
-  g("tabWheel").onclick=()=>tab(false); g("tabTimer").onclick=()=>tab(true);
+  g("tabWheel").onclick=e=>{ e.preventDefault(); tab(false); };
+  g("tabTimer").onclick=e=>{ e.preventDefault(); tab(true); };
+  if(location.hash==="#timer") tab(true,false);
+  window.addEventListener("popstate",()=>tab(location.hash==="#timer",false));
   show(left);
-
-  const params=new URLSearchParams(location.search);
-  const initialView=params.get("view");
-  if(initialView==="timer") tab(true);
-  else if(initialView==="wheel") tab(false);
 })();
 </script>
 </body>
