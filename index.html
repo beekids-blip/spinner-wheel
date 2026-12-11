@@ -181,6 +181,7 @@ body:not(.timer-mode) #timerView{display:none}
   <h2>名單設定</h2>
   <label for="date">抽獎日期（預設為最靠近的週日）</label>
   <input type="date" id="date">
+  <div id="rosterEmptyMsg" style="display:none;margin-top:8px;font-size:13px;color:#ffd166;"></div>
   <label for="friends">手動補登：</label>
   <textarea id="friends" placeholder="例如：王小明&#10;李小華"></textarea>
   <label for="fsize">轉盤字體大小：<span id="fv"></span>%</label>
@@ -324,8 +325,14 @@ async function fetchAttendance(){
     const d=$("date").value;
     oldNames=extractOld(rows,d); newNames=extractNew(rows,d);
     clearError();
-    if(!oldNames.length && !newNames.length) showError("在 "+d+" 找不到任何簽到或新朋友紀錄（日期是否正確？資料是否已同步？）");
-    $("updated").textContent="最後更新："+new Date().toLocaleTimeString("zh-TW");
+    const emptyMsg = $("rosterEmptyMsg");
+    if (emptyMsg) {
+     emptyMsg.textContent = (!oldNames.length && !newNames.length)
+       ? `⚠ 在 ${d} 找不到任何簽到或新朋友紀錄（日期是否正確？資料是否已同步？）`
+       : "";
+     emptyMsg.style.display = (!oldNames.length && !newNames.length) ? "block" : "none";
+    }
+   $("updated").textContent="最後更新："+new Date().toLocaleTimeString("zh-TW");
     rebuild();
   }catch(e){
     if(e.name!=="AbortError") showError("抓取名單失敗："+e.message);
