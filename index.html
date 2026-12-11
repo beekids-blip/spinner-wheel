@@ -568,12 +568,7 @@ attendanceTimer=setInterval(()=>{ if(!spinning) fetchAttendance(); }, REFRESH_SE
   }
   g("tabWheel").onclick=()=>tab(false); g("tabTimer").onclick=()=>tab(true);
   show(left);
- }
-    document.body.classList.toggle("timer-mode",timer);
-    g("tabTimer").classList.toggle("on",timer); g("tabWheel").classList.toggle("on",!timer);
-  }
-  g("tabWheel").onclick=()=>tab(false); g("tabTimer").onclick=()=>tab(true);
-  show(left);
+
   const params=new URLSearchParams(location.search);
   const initialView=params.get("view");
   if(initialView==="timer") tab(true);
